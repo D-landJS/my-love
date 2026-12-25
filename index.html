@@ -58,7 +58,6 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      /* Espacio inferior amplio para que la píldora de música jamás tape contenido */
       padding: 28px 16px 110px;
       overflow-x: hidden;
       position: relative;
@@ -508,7 +507,7 @@
     }
 
     /* =====================================================================
-       3. CARTA EN 10 SECUENCIAS (ESPACIADO AMPLIO Y ELEGANTE)
+       3. CARTA EN 10 SECUENCIAS
        ===================================================================== */
     .letter-view {
       width: 100%;
@@ -772,21 +771,10 @@
       box-shadow: 0 16px 34px rgba(79, 28, 40, 0.18);
     }
 
-    .polaroid-tilt-left {
-      transform: rotate(-1.5deg);
-    }
-
-    .polaroid-tilt-right {
-      transform: rotate(1.5deg);
-    }
-
-    .polaroid-tilt-soft-left {
-      transform: rotate(-1deg);
-    }
-
-    .polaroid-tilt-soft-right {
-      transform: rotate(1deg);
-    }
+    .polaroid-tilt-left { transform: rotate(-1.5deg); }
+    .polaroid-tilt-right { transform: rotate(1.5deg); }
+    .polaroid-tilt-soft-left { transform: rotate(-1deg); }
+    .polaroid-tilt-soft-right { transform: rotate(1deg); }
 
     .polaroid-media {
       width: 100%;
@@ -1235,13 +1223,8 @@
       transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
-    #btnNext:hover {
-      transform: translateX(2px);
-    }
-
-    #btnPrev:hover {
-      transform: translateX(-2px);
-    }
+    #btnNext:hover { transform: translateX(2px); }
+    #btnPrev:hover { transform: translateX(-2px); }
 
     .nav-btn.hidden-nav {
       visibility: hidden;
@@ -1249,9 +1232,10 @@
     }
 
     /* =====================================================================
-       4. REPRODUCTOR FLOTANTE DE MÚSICA (ARREGLO CRÍTICO)
+       4. REPRODUCTOR FLOTANTE DE MÚSICA (HOST 100% OCULTO)
        ===================================================================== */
-    #ytPlayerHost {
+    #ytPlayerHost,
+    #ytPlayer {
       position: fixed;
       width: 1px;
       height: 1px;
@@ -1365,11 +1349,6 @@
 
     .pill-btn.primary:hover {
       background: var(--wine-dark);
-    }
-
-    .pill-btn.yt-link {
-      width: 28px;
-      height: 28px;
     }
   </style>
 </head>
@@ -1836,7 +1815,7 @@
               Ir contigo a distintos cines siempre convierte cualquier película en un recuerdo hermoso. No importa la cartelera: <span class="slide-highlight">contigo hasta las previas y las risas al salir valen oro</span>.
             </p>
             <p class="slide-text">
-              Quiero que sigamos yendo a muchos más cines juntos, porque contigo hasta lo más sencillo se vuelve especial, <span class="slide-highlight">Lou ❤️</span>.
+              Quiero que sigamos yendo a muchos más cines juntos, <span class="slide-highlight">Lou ❤️</span>, porque todo se vuelve mucho más especial a tu lado.
             </p>
             <div class="polaroid-duo">
               <figure class="polaroid-frame polaroid-tilt-left">
@@ -1883,7 +1862,7 @@
               Y qué decir de la noche en que salimos a bailar juntos… entre luces, música y tu sonrisa, <span class="slide-highlight">todo se sintió increíble a tu lado, Lou ❤️</span>.
             </p>
             <p class="slide-text">
-              Quiero que sigamos bailando juntos, porque todo es más bonito a tu lado... y espero que me sigas enseñando a bailar distintos tipos de música, <span class="slide-highlight">Lou ❤️</span>.
+              Quiero que sigamos bailando juntos, porque todo es más bonito contigo, y que me sigas enseñando a bailar distintos tipos de música, <span class="slide-highlight">Lou ❤️</span>.
             </p>
             <div class="polaroid-duo">
               <figure class="polaroid-frame polaroid-tilt-soft-left">
@@ -2156,7 +2135,6 @@
             }
           });
 
-          // Respaldo por si la conexión móvil es muy lenta (máximo 12s)
           setTimeout(finishPreloader, 12000);
         })();
 
@@ -2197,13 +2175,22 @@
         const iconVolOn = document.getElementById('iconVolOn');
         const iconVolOff = document.getElementById('iconVolOff');
 
-        // Mensaje listo para WhatsApp y copiado
+        // =================================================================
+        // WHATSAPP & COPY (CONFIGURACIÓN DIRECTA A TU NÚMERO)
+        // =================================================================
+        const whatsappNumber = '51987785385';
         const confirmMessage = '¡Hola Dy ❤️! Sí acepto la invitación a Ancestral Café Restaurante este domingo 27 de diciembre para celebrar mi licenciatura y nuestra cita juntos ✨';
         if (messagePreview) messagePreview.textContent = confirmMessage;
-        if (btnWhatsapp) btnWhatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(confirmMessage);
+        if (btnWhatsapp) {
+          btnWhatsapp.href =
+            'https://api.whatsapp.com/send?phone=' +
+            whatsappNumber +
+            '&text=' +
+            encodeURIComponent(confirmMessage);
+        }
 
         // =================================================================
-        // YOUTUBE IFRAME API (DISEÑO ORIGINAL + FALLBACK + ESTADO REAL)
+        // YOUTUBE IFRAME API
         // =================================================================
         const VIDEO_IDS = ['R9U0J3L5nSE', 'gMvfMgDPhK4'];
         let videoIndex = 0;
@@ -2262,9 +2249,7 @@
               events: {
                 onReady: function () {
                   playerReady = true;
-                  try {
-                    ytPlayer.setVolume(100);
-                  } catch (e) {}
+                  try { ytPlayer.setVolume(100); } catch (e) {}
                   if (pendingPlay) safePlayMusic();
                 },
                 onStateChange: function (event) {
@@ -2283,10 +2268,7 @@
                 onError: function () {
                   if (videoIndex < VIDEO_IDS.length - 1) {
                     videoIndex += 1;
-                    const nextId = VIDEO_IDS[videoIndex];
-                    try {
-                      ytPlayer.loadVideoById(nextId);
-                    } catch (e) {}
+                    try { ytPlayer.loadVideoById(VIDEO_IDS[videoIndex]); } catch (e) {}
                   } else {
                     pendingPlay = false;
                     setPlayingUI(false);
@@ -2410,9 +2392,7 @@
           }, 2650);
         }
 
-        if (waxSealBtn) {
-          waxSealBtn.addEventListener('click', openEnvelope);
-        }
+        if (waxSealBtn) waxSealBtn.addEventListener('click', openEnvelope);
         if (envelopeCard) {
           envelopeCard.addEventListener('click', openEnvelope);
           envelopeCard.addEventListener('keydown', function (e) {
@@ -2462,14 +2442,12 @@
 
         if (photoLightbox) {
           photoLightbox.addEventListener('click', function (e) {
-            if (e.target === photoLightbox) {
-              closeLightbox();
-            }
+            if (e.target === photoLightbox) closeLightbox();
           });
         }
 
         // =================================================================
-        // NAVEGACIÓN DE LAS 10 PÁGINAS (BOTONES, PUNTITOS, TECLADO, SWIPE)
+        // NAVEGACIÓN DE LAS 10 PÁGINAS
         // =================================================================
         let currentSlide = 0;
 
@@ -2516,22 +2494,12 @@
           updateNavState();
         }
 
-        if (btnPrev) {
-          btnPrev.addEventListener('click', function () {
-            goToSlide(currentSlide - 1);
-          });
-        }
-        if (btnNext) {
-          btnNext.addEventListener('click', function () {
-            goToSlide(currentSlide + 1);
-          });
-        }
+        if (btnPrev) btnPrev.addEventListener('click', function () { goToSlide(currentSlide - 1); });
+        if (btnNext) btnNext.addEventListener('click', function () { goToSlide(currentSlide + 1); });
 
         document.addEventListener('keydown', function (e) {
           if (photoLightbox && photoLightbox.classList.contains('open')) {
-            if (e.key === 'Escape') {
-              closeLightbox();
-            }
+            if (e.key === 'Escape') closeLightbox();
             return;
           }
           if (!letterView || !letterView.classList.contains('active')) return;
@@ -2543,9 +2511,7 @@
         if (letterCard) {
           letterCard.addEventListener('touchstart', function (e) {
             if (photoLightbox && photoLightbox.classList.contains('open')) return;
-            if (e.changedTouches && e.changedTouches[0]) {
-              touchStartX = e.changedTouches[0].screenX;
-            }
+            if (e.changedTouches && e.changedTouches[0]) touchStartX = e.changedTouches[0].screenX;
           }, { passive: true });
 
           letterCard.addEventListener('touchend', function (e) {
