@@ -2085,11 +2085,124 @@
     </div>
   </aside>
 
+  <!-- Carga inmediata de la API de YouTube antes de que el usuario toque el sello -->
+  <script src="https://www.youtube.com/iframe_api" async></script>
+
   <script>
     (function () {
       'use strict';
 
+      // =================================================================
+      // VARIABLES GLOBALES DE MÚSICA (DISPONIBLES DESDE EL INICIO)
+      // =================================================================
+      const VIDEO_IDS = ['R9U0J3L5nSE', 'gMvfMgDPhK4'];
+      let videoIndex = 0;
+      let ytPlayer = null;
+      let playerReady = false;
+      let pendingPlay = false;
+
+      function setPlayingUI(isPlaying) {
+        const musicPill = document.getElementById('musicPill');
+        const iconPlay = document.getElementById('iconPlay');
+        const iconPause = document.getElementById('iconPause');
+        if (!musicPill || !iconPlay || !iconPause) return;
+        musicPill.classList.toggle('playing', Boolean(isPlaying));
+        iconPlay.style.display = isPlaying ? 'none' : 'block';
+        iconPause.style.display = isPlaying ? 'block' : 'none';
+      }
+
+      function setMutedUI(isMuted) {
+        const iconVolOn = document.getElementById('iconVolOn');
+        const iconVolOff = document.getElementById('iconVolOff');
+        if (!iconVolOn || !iconVolOff) return;
+        iconVolOn.style.display = isMuted ? 'none' : 'block';
+        iconVolOff.style.display = isMuted ? 'block' : 'none';
+      }
+
+      function safePlayMusic() {
+        try {
+          pendingPlay = true;
+          if (ytPlayer && playerReady && typeof ytPlayer.playVideo === 'function') {
+            if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+            if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+            setMutedUI(false);
+            ytPlayer.playVideo();
+          }
+        } catch (err) {
+          setPlayingUI(false);
+        }
+      }
+
+      function createYTPlayer() {
+        try {
+          if (!window.YT || !window.YT.Player || ytPlayer) return;
+          const currentId = VIDEO_IDS[videoIndex];
+          const playerVars = {
+            autoplay: 0,
+            controls: 0,
+            enablejsapi: 1,
+            loop: 1,
+            playlist: currentId,
+            playsinline: 1,
+            rel: 0
+          };
+          if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+            playerVars.origin = window.location.origin;
+          }
+          ytPlayer = new window.YT.Player('ytPlayer', {
+            height: '1',
+            width: '1',
+            videoId: currentId,
+            playerVars: playerVars,
+            events: {
+              onReady: function () {
+                playerReady = true;
+                try { ytPlayer.setVolume(100); } catch (e) {}
+                if (pendingPlay) {
+                  safePlayMusic();
+                }
+              },
+              onStateChange: function (event) {
+                try {
+                  if (event.data === 1) {
+                    pendingPlay = false;
+                    setPlayingUI(true);
+                  } else if (event.data === 2) {
+                    pendingPlay = false;
+                    setPlayingUI(false);
+                  } else if (event.data === 0) {
+                    ytPlayer.playVideo();
+                  }
+                } catch (e) {}
+              },
+              onError: function () {
+                if (videoIndex < VIDEO_IDS.length - 1) {
+                  videoIndex += 1;
+                  try { ytPlayer.loadVideoById(VIDEO_IDS[videoIndex]); } catch (e) {}
+                } else {
+                  pendingPlay = false;
+                  setPlayingUI(false);
+                }
+              }
+            }
+          });
+        } catch (err) {
+          ytPlayer = null;
+        }
+      }
+
+      // Registrar el callback global inmediatamente para la API de YouTube
+      window.onYouTubeIframeAPIReady = createYTPlayer;
+      if (window.YT && window.YT.Player) {
+        createYTPlayer();
+      }
+
       function initApp() {
+        // Asegurar creación del reproductor si la API ya cargó antes de DOMContentLoaded
+        if (window.YT && window.YT.Player) {
+          createYTPlayer();
+        }
+
         // =================================================================
         // PRECARGA DE TODAS LAS FOTOS ANTES DE MOSTRAR LA INVITACIÓN
         // =================================================================
@@ -2167,13 +2280,8 @@
         const lightboxClose = document.getElementById('lightboxClose');
         const polaroidMedias = Array.prototype.slice.call(document.querySelectorAll('.polaroid-media'));
 
-        const musicPill = document.getElementById('musicPill');
         const btnPlay = document.getElementById('btnPlay');
-        const iconPlay = document.getElementById('iconPlay');
-        const iconPause = document.getElementById('iconPause');
         const btnMute = document.getElementById('btnMute');
-        const iconVolOn = document.getElementById('iconVolOn');
-        const iconVolOff = document.getElementById('iconVolOff');
 
         // =================================================================
         // WHATSAPP & COPY (CONFIGURACIÓN DIRECTA A TU NÚMERO)
@@ -2190,110 +2298,8 @@
         }
 
         // =================================================================
-        // YOUTUBE IFRAME API
+        // CONTROLES DE LA PÍLDORA DE MÚSICA
         // =================================================================
-        const VIDEO_IDS = ['R9U0J3L5nSE', 'gMvfMgDPhK4'];
-        let videoIndex = 0;
-        let ytPlayer = null;
-        let playerReady = false;
-        let pendingPlay = false;
-
-        function setPlayingUI(isPlaying) {
-          if (!musicPill || !iconPlay || !iconPause) return;
-          musicPill.classList.toggle('playing', Boolean(isPlaying));
-          iconPlay.style.display = isPlaying ? 'none' : 'block';
-          iconPause.style.display = isPlaying ? 'block' : 'none';
-        }
-
-        function setMutedUI(isMuted) {
-          if (!iconVolOn || !iconVolOff) return;
-          iconVolOn.style.display = isMuted ? 'none' : 'block';
-          iconVolOff.style.display = isMuted ? 'block' : 'none';
-        }
-
-        function safePlayMusic() {
-          try {
-            pendingPlay = true;
-            if (ytPlayer && playerReady && typeof ytPlayer.playVideo === 'function') {
-              if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
-              if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
-              setMutedUI(false);
-              ytPlayer.playVideo();
-            }
-          } catch (err) {
-            setPlayingUI(false);
-          }
-        }
-
-        function createYTPlayer() {
-          try {
-            if (!window.YT || !window.YT.Player || ytPlayer) return;
-            const currentId = VIDEO_IDS[videoIndex];
-            const playerVars = {
-              autoplay: 0,
-              controls: 0,
-              enablejsapi: 1,
-              loop: 1,
-              playlist: currentId,
-              playsinline: 1,
-              rel: 0
-            };
-            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-              playerVars.origin = window.location.origin;
-            }
-            ytPlayer = new window.YT.Player('ytPlayer', {
-              height: '1',
-              width: '1',
-              videoId: currentId,
-              playerVars: playerVars,
-              events: {
-                onReady: function () {
-                  playerReady = true;
-                  try { ytPlayer.setVolume(100); } catch (e) {}
-                  if (pendingPlay) safePlayMusic();
-                },
-                onStateChange: function (event) {
-                  try {
-                    if (event.data === 1) {
-                      pendingPlay = false;
-                      setPlayingUI(true);
-                    } else if (event.data === 2) {
-                      pendingPlay = false;
-                      setPlayingUI(false);
-                    } else if (event.data === 0) {
-                      ytPlayer.playVideo();
-                    }
-                  } catch (e) {}
-                },
-                onError: function () {
-                  if (videoIndex < VIDEO_IDS.length - 1) {
-                    videoIndex += 1;
-                    try { ytPlayer.loadVideoById(VIDEO_IDS[videoIndex]); } catch (e) {}
-                  } else {
-                    pendingPlay = false;
-                    setPlayingUI(false);
-                  }
-                }
-              }
-            });
-          } catch (err) {
-            ytPlayer = null;
-          }
-        }
-
-        window.onYouTubeIframeAPIReady = createYTPlayer;
-
-        if (window.YT && window.YT.Player) {
-          createYTPlayer();
-        } else {
-          try {
-            const ytScript = document.createElement('script');
-            ytScript.src = 'https://www.youtube.com/iframe_api';
-            ytScript.async = true;
-            document.head.appendChild(ytScript);
-          } catch (err) {}
-        }
-
         if (btnPlay) {
           btnPlay.addEventListener('click', function () {
             try {
@@ -2359,13 +2365,14 @@
         }
 
         function openEnvelope(event) {
+          // Llamada síncrona inmediata dentro del gesto del usuario para habilitar el audio
+          safePlayMusic();
+
           if (event && typeof event.stopPropagation === 'function') {
             event.stopPropagation();
           }
           if (hasOpened) return;
           hasOpened = true;
-
-          safePlayMusic();
 
           if (envelopeCard) envelopeCard.classList.add('opening');
 
