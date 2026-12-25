@@ -508,7 +508,7 @@
     }
 
     /* =====================================================================
-       3. CARTA EN 7 SECUENCIAS (ESPACIADO AMPLIO Y ELEGANTE)
+       3. CARTA EN 10 SECUENCIAS (ESPACIADO AMPLIO Y ELEGANTE)
        ===================================================================== */
     .letter-view {
       width: 100%;
@@ -735,7 +735,7 @@
       opacity: 0.85;
     }
 
-    /* Firma (Página 6) */
+    /* Firma (Página 9) */
     .slide-signature {
       margin-top: 28px;
       text-align: center;
@@ -799,6 +799,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .polaroid-media:not(.is-fallback) {
+      cursor: zoom-in;
+    }
+
+    .polaroid-media:not(.is-fallback) img {
+      transition: transform 0.35s ease;
+    }
+
+    .polaroid-media:not(.is-fallback):hover img {
+      transform: scale(1.04);
     }
 
     .polaroid-frame.polaroid-landscape {
@@ -906,7 +918,87 @@
       line-height: 1.25;
     }
 
-    /* Pase digital y confirmación (Página 7) */
+    /* =====================================================================
+       VISOR DE FOTOS EN GRANDE (LIGHTBOX)
+       ===================================================================== */
+    #photoLightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(24, 14, 18, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    #photoLightbox.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      max-width: 92vw;
+    }
+
+    .lightbox-content img {
+      max-width: 92vw;
+      max-height: 78vh;
+      border-radius: 12px;
+      object-fit: contain;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      display: block;
+    }
+
+    .lightbox-caption {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.18rem, 4vw, 1.45rem);
+      font-weight: 500;
+      color: #fffdf9;
+      text-align: center;
+      line-height: 1.35;
+      max-width: 90vw;
+    }
+
+    #lightboxClose {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 253, 249, 0.35);
+      background: rgba(24, 14, 18, 0.65);
+      color: #fffdf9;
+      font-size: 1.65rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    #lightboxClose:hover {
+      background: var(--wine);
+      transform: scale(1.06);
+    }
+
+    /* Pase digital y confirmación (Página 10) */
     .invite-pass {
       background: linear-gradient(155deg, var(--wine) 0%, var(--wine-dark) 100%);
       border: 1px solid rgba(227, 200, 136, 0.45);
@@ -1483,7 +1575,7 @@
     </div>
 
     <!-- =================================================================
-         3. CARTA EN 7 SECUENCIAS
+         3. CARTA EN 10 SECUENCIAS
          ================================================================= -->
     <section class="letter-view" id="letterView" aria-label="Carta para Lou ❤️">
       <article class="letter-card" id="letterCard">
@@ -1743,6 +1835,9 @@
             <p class="slide-text">
               Ir contigo a distintos cines siempre convierte cualquier película en un recuerdo hermoso. No importa la cartelera: <span class="slide-highlight">contigo hasta las previas y las risas al salir valen oro</span>.
             </p>
+            <p class="slide-text">
+              Quiero que sigamos yendo a muchos más cines juntos, porque contigo hasta lo más sencillo se vuelve especial, <span class="slide-highlight">Lou ❤️</span>.
+            </p>
             <div class="polaroid-duo">
               <figure class="polaroid-frame polaroid-tilt-left">
                 <div class="polaroid-media ratio-4-3">
@@ -1786,6 +1881,9 @@
             </div>
             <p class="slide-text">
               Y qué decir de la noche en que salimos a bailar juntos… entre luces, música y tu sonrisa, <span class="slide-highlight">todo se sintió increíble a tu lado, Lou ❤️</span>.
+            </p>
+            <p class="slide-text">
+              Quiero que sigamos bailando juntos, porque todo es más bonito a tu lado... y espero que me sigas enseñando a bailar distintos tipos de música, <span class="slide-highlight">Lou ❤️</span>.
             </p>
             <div class="polaroid-duo">
               <figure class="polaroid-frame polaroid-tilt-soft-left">
@@ -1966,6 +2064,15 @@
     </section>
   </main>
 
+  <!-- Visor de fotos en grande (Lightbox) -->
+  <div id="photoLightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de la foto" aria-hidden="true">
+    <button type="button" id="lightboxClose" aria-label="Cerrar imagen">×</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
   <!-- Host oculto para el iframe de YouTube -->
   <div id="ytPlayerHost" aria-hidden="true">
     <div id="ytPlayer"></div>
@@ -2075,6 +2182,12 @@
         const btnCopy = document.getElementById('btnCopy');
         const copyLabel = document.getElementById('copyLabel');
         const celebrationLayer = document.getElementById('celebrationLayer');
+
+        const photoLightbox = document.getElementById('photoLightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCaption = document.getElementById('lightboxCaption');
+        const lightboxClose = document.getElementById('lightboxClose');
+        const polaroidMedias = Array.prototype.slice.call(document.querySelectorAll('.polaroid-media'));
 
         const musicPill = document.getElementById('musicPill');
         const btnPlay = document.getElementById('btnPlay');
@@ -2237,7 +2350,7 @@
         }
 
         // =================================================================
-        // APERTURA DEL SOBRE -> TRANSICIÓN BOTÁNICA -> CARTA (7 PÁGINAS)
+        // APERTURA DEL SOBRE -> TRANSICIÓN BOTÁNICA -> CARTA (10 PÁGINAS)
         // =================================================================
         let hasOpened = false;
 
@@ -2311,7 +2424,52 @@
         }
 
         // =================================================================
-        // NAVEGACIÓN DE LAS 7 PÁGINAS (BOTONES, PUNTITOS, TECLADO, SWIPE)
+        // VISOR DE FOTOS EN GRANDE (LIGHTBOX)
+        // =================================================================
+        function openLightbox(src, alt, caption) {
+          if (!photoLightbox || !lightboxImg) return;
+          lightboxImg.src = src;
+          lightboxImg.alt = alt || caption || 'Foto ampliada';
+          if (lightboxCaption) lightboxCaption.textContent = caption || '';
+          photoLightbox.classList.add('open');
+          photoLightbox.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeLightbox() {
+          if (!photoLightbox) return;
+          photoLightbox.classList.remove('open');
+          photoLightbox.setAttribute('aria-hidden', 'true');
+        }
+
+        polaroidMedias.forEach(function (media) {
+          media.addEventListener('click', function (e) {
+            if (media.classList.contains('is-fallback')) return;
+            const img = media.querySelector('img');
+            if (!img || !img.getAttribute('src')) return;
+            e.stopPropagation();
+            const siblingCaption = media.parentElement ? media.parentElement.querySelector('.polaroid-caption') : null;
+            const captionText = siblingCaption ? siblingCaption.textContent.trim() : '';
+            openLightbox(img.currentSrc || img.src, img.alt, captionText);
+          });
+        });
+
+        if (lightboxClose) {
+          lightboxClose.addEventListener('click', function (e) {
+            e.stopPropagation();
+            closeLightbox();
+          });
+        }
+
+        if (photoLightbox) {
+          photoLightbox.addEventListener('click', function (e) {
+            if (e.target === photoLightbox) {
+              closeLightbox();
+            }
+          });
+        }
+
+        // =================================================================
+        // NAVEGACIÓN DE LAS 10 PÁGINAS (BOTONES, PUNTITOS, TECLADO, SWIPE)
         // =================================================================
         let currentSlide = 0;
 
@@ -2370,6 +2528,12 @@
         }
 
         document.addEventListener('keydown', function (e) {
+          if (photoLightbox && photoLightbox.classList.contains('open')) {
+            if (e.key === 'Escape') {
+              closeLightbox();
+            }
+            return;
+          }
           if (!letterView || !letterView.classList.contains('active')) return;
           if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
           if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
@@ -2378,12 +2542,14 @@
         let touchStartX = 0;
         if (letterCard) {
           letterCard.addEventListener('touchstart', function (e) {
+            if (photoLightbox && photoLightbox.classList.contains('open')) return;
             if (e.changedTouches && e.changedTouches[0]) {
               touchStartX = e.changedTouches[0].screenX;
             }
           }, { passive: true });
 
           letterCard.addEventListener('touchend', function (e) {
+            if (photoLightbox && photoLightbox.classList.contains('open')) return;
             if (!e.changedTouches || !e.changedTouches[0]) return;
             const diff = touchStartX - e.changedTouches[0].screenX;
             if (Math.abs(diff) > 52) {
