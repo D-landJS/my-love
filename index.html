@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para mi persona favorita · Lou ❤️</title>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       VARIABLES Y SISTEMA DE DISEÑO
+       ===================================================================== */
+    :root {
+      --bg-base: #faf5f0;
+      --bg-radial: #f6e8e6;
+      --cream: #fffdf9;
+      --rose-light: #e7c2c7;
+      --rose: #d8a7ad;
+      --wine: #6e2c3b;
+      --wine-dark: #4f1c28;
+      --gold: #c5a059;
+      --gold-light: #e3c888;
+      --gold-border: rgba(197, 160, 89, 0.38);
+      --text-main: #2c1e22;
+      --text-muted: #76585f;
+      --whatsapp: #1f7a4c;
+      --whatsapp-hover: #18623d;
+      --shadow-envelope: 0 24px 50px rgba(79, 28, 40, 0.16);
+      --shadow-card: 0 24px 60px rgba(79, 28, 40, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top center, var(--bg-radial) 0%, var(--bg-base) 62%, #f4ebe5 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      /* Espacio inferior amplio para que la píldora de música jamás tape contenido */
+      padding: 28px 16px 110px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* =====================================================================
+       CAPAS DECORATIVAS (SIEMPRE pointer-events: none)
+       ===================================================================== */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #celebrationLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+      overflow: hidden;
+    }
+
+    .celebrate-item {
+      position: fixed;
+      bottom: -36px;
+      opacity: 0;
+      animation: floatUp linear forwards;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.75) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.95;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-106vh) translateX(var(--drift, 32px)) scale(1.1) rotate(var(--rot, 120deg));
+        opacity: 0;
+      }
+    }
+
+    /* =====================================================================
+       CONTENEDOR PRINCIPAL
+       ===================================================================== */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =====================================================================
+       1. PANTALLA INICIAL: SOBRE SELLADO
+       ===================================================================== */
+    .envelope-view {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .envelope-view.leaving {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .envelope-view.hidden {
+      display: none;
+    }
+
+    .intro-header {
+      margin-bottom: 30px;
+    }
+
+    .intro-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.15rem, 6vw, 2.85rem);
+      font-weight: 600;
+      color: var(--wine-dark);
+      line-height: 1.12;
+      margin-bottom: 8px;
+    }
+
+    .intro-subtitle {
+      font-size: 0.96rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    #envelopeCard {
+      width: min(92vw, 400px);
+      aspect-ratio: 1.5 / 1;
+      perspective: 1100px;
+      position: relative;
+      cursor: pointer;
+      filter: drop-shadow(var(--shadow-envelope));
+      pointer-events: auto;
+      z-index: 20;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fffaf6 0%, #f5ece6 100%);
+      border: 1px solid rgba(197, 160, 89, 0.3);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .envelope-letter-peek {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 8%;
+      height: 82%;
+      border-radius: 10px;
+      background: var(--cream);
+      border: 1px solid var(--gold-border);
+      box-shadow: 0 6px 20px rgba(79, 28, 40, 0.1);
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 22px;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .peek-ornament {
+      width: 48px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      pointer-events: none;
+    }
+
+    #envelopeCard.opening .envelope-letter-peek {
+      transform: translateY(-48%);
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .flap-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--rose-light) 0%, var(--rose) 100%);
+      clip-path: polygon(0 0, 52% 54%, 0 100%);
+      pointer-events: none;
+    }
+
+    .flap-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #e3b8be 0%, #cf9aa1 100%);
+      clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+      pointer-events: none;
+    }
+
+    .flap-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #e0b4ba 0%, var(--rose) 100%);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+      pointer-events: none;
+    }
+
+    .flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.78s cubic-bezier(0.36, 0.04, 0.24, 1);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .flap-top-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+      pointer-events: none;
+    }
+
+    .flap-top-outer {
+      background: linear-gradient(180deg, #7d2c3d 0%, var(--wine) 100%);
+    }
+
+    .flap-top-inner {
+      background: linear-gradient(180deg, #f3e8e0 0%, var(--cream) 100%);
+      transform: rotateX(180deg);
+    }
+
+    #envelopeCard.opening .flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Botón único del sello de cera dorado */
+    #waxSealBtn {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(76px, 21vw, 90px);
+      height: clamp(76px, 21vw, 90px);
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      z-index: 50;
+      pointer-events: auto;
+      border-radius: 50%;
+      transition: opacity 0.35s ease, transform 0.3s ease;
+      animation: sealGlow 3s ease-in-out infinite;
+    }
+
+    #waxSealBtn svg {
+      pointer-events: none;
+      display: block;
+    }
+
+    #waxSealBtn:hover {
+      animation: none;
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    #waxSealBtn:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    #waxSealBtn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 6px;
+    }
+
+    @keyframes sealGlow {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        filter: drop-shadow(0 8px 18px rgba(79, 28, 40, 0.32));
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.045);
+        filter: drop-shadow(0 10px 24px rgba(197, 160, 89, 0.5));
+      }
+    }
+
+    #envelopeCard.opening #waxSealBtn {
+      animation: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.2);
+      pointer-events: none;
+    }
+
+    .seal-hint {
+      margin-top: 26px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       2. TRANSICIÓN BOTÁNICA (RAMO DE ROSAS ~2.2s)
+       ===================================================================== */
+    .bouquet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(246, 232, 230, 0.97) 0%, rgba(250, 245, 240, 0.99) 70%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .bouquet-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .bouquet-stage {
+      width: min(78vw, 290px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(24px) scale(0.76);
+      opacity: 0;
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+      pointer-events: none;
+    }
+
+    .bouquet-overlay.visible .bouquet-stage {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .bouquet-svg {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 18px 30px rgba(79, 28, 40, 0.16));
+      pointer-events: none;
+    }
+
+    .bouquet-caption {
+      margin-top: 14px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.6rem, 5vw, 2rem);
+      font-weight: 600;
+      font-style: italic;
+      color: var(--wine-dark);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s;
+      pointer-events: none;
+    }
+
+    .bouquet-overlay.visible .bouquet-caption {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .falling-petal {
+      position: fixed;
+      top: -28px;
+      z-index: 65;
+      pointer-events: none;
+      opacity: 0;
+      animation: petalFall linear forwards;
+    }
+
+    @keyframes petalFall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.72;
+      }
+      100% {
+        transform: translateY(108vh) translateX(var(--pdrift, 60px)) rotate(var(--prot, 320deg)) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    /* =====================================================================
+       3. CARTA EN 7 SECUENCIAS (ESPACIADO AMPLIO Y ELEGANTE)
+       ===================================================================== */
+    .letter-view {
+      width: 100%;
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-view.visible {
+      display: block;
+    }
+
+    .letter-view.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--cream);
+      border: 1px solid var(--gold-border);
+      border-radius: 26px;
+      padding: 30px 22px 26px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      .letter-card {
+        padding: 40px 36px 32px;
+      }
+    }
+
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), var(--gold), var(--gold-light), transparent);
+      pointer-events: none;
+    }
+
+    .corner-heart {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      color: var(--rose);
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+    .corner-heart.tl { top: 14px; left: 14px; }
+    .corner-heart.tr { top: 14px; right: 14px; }
+    .corner-heart.bl { bottom: 14px; left: 14px; }
+    .corner-heart.br { bottom: 14px; right: 14px; }
+
+    .card-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .progress-counter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(110, 44, 59, 0.16);
+      cursor: pointer;
+      transition: width 0.28s ease, background 0.28s ease;
+    }
+
+    .progress-dot.active {
+      width: 22px;
+      background: linear-gradient(90deg, var(--wine), var(--gold));
+    }
+
+    .slides-viewport {
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .letter-slide {
+      display: none;
+      opacity: 0;
+      transform: translateX(16px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-slide.active {
+      display: block;
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .letter-slide.from-left {
+      transform: translateX(-16px);
+    }
+
+    .slide-kicker {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .slide-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.85rem, 5.2vw, 2.25rem);
+      font-weight: 600;
+      color: var(--wine-dark);
+      line-height: 1.2;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .slide-title.poem-title {
+      font-style: italic;
+    }
+
+    .slide-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 24px;
+      width: 130px;
+      pointer-events: none;
+    }
+
+    .slide-divider::before,
+    .slide-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+
+    .slide-divider::after {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .divider-heart {
+      width: 11px;
+      height: 11px;
+      color: var(--wine);
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+
+    .slide-text {
+      font-size: 0.98rem;
+      line-height: 1.9;
+      color: var(--text-main);
+      text-align: center;
+      max-width: 44ch;
+      margin: 0 auto 18px;
+    }
+
+    .slide-text:last-child {
+      margin-bottom: 0;
+    }
+
+    .slide-text.italic-highlight {
+      font-style: italic;
+      color: var(--wine);
+      font-weight: 500;
+    }
+
+    .slide-highlight {
+      color: var(--wine);
+      font-weight: 600;
+    }
+
+    /* Poema (Página 5) */
+    .poem-body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.12rem, 3.8vw, 1.26rem);
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.85;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .poem-stanza {
+      margin-bottom: 20px;
+    }
+
+    .poem-stanza:last-of-type {
+      margin-bottom: 16px;
+    }
+
+    .poem-footer-heart {
+      display: flex;
+      justify-content: center;
+      color: var(--rose);
+      opacity: 0.85;
+    }
+
+    /* Firma (Página 6) */
+    .slide-signature {
+      margin-top: 28px;
+      text-align: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 500;
+      font-style: italic;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .slide-signature strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 1.88rem;
+      font-weight: 600;
+      color: var(--wine);
+    }
+
+    /* Marcos tipo Polaroid editorial */
+    .polaroid-frame {
+      width: min(74%, 215px);
+      margin: 22px auto 6px;
+      background: var(--cream);
+      border: 1px solid rgba(197, 160, 89, 0.28);
+      border-radius: 6px;
+      padding: 10px 10px 14px;
+      box-shadow: 0 12px 28px rgba(79, 28, 40, 0.13);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .polaroid-frame:hover {
+      transform: rotate(0deg) scale(1.02) !important;
+      box-shadow: 0 16px 34px rgba(79, 28, 40, 0.18);
+    }
+
+    .polaroid-tilt-left {
+      transform: rotate(-1.5deg);
+    }
+
+    .polaroid-tilt-right {
+      transform: rotate(1.5deg);
+    }
+
+    .polaroid-tilt-soft-left {
+      transform: rotate(-1deg);
+    }
+
+    .polaroid-tilt-soft-right {
+      transform: rotate(1deg);
+    }
+
+    .polaroid-media {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 240px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: linear-gradient(145deg, var(--bg-radial) 0%, var(--bg-base) 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .polaroid-frame.polaroid-landscape {
+      width: min(88%, 276px);
+    }
+
+    .polaroid-frame.polaroid-landscape .polaroid-media {
+      aspect-ratio: 4 / 3;
+      max-height: 220px;
+    }
+
+    .polaroid-duo {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: center;
+      margin: 18px auto 6px;
+      width: 100%;
+    }
+
+    @media (min-width: 420px) {
+      .polaroid-duo {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+    }
+
+    .polaroid-duo .polaroid-frame {
+      width: 100%;
+      max-width: 240px;
+      margin: 0 auto;
+    }
+
+    .polaroid-duo .polaroid-media.ratio-4-3 {
+      aspect-ratio: 4 / 3;
+      max-height: 185px;
+    }
+
+    .polaroid-duo .polaroid-media.ratio-3-4 {
+      aspect-ratio: 3 / 4;
+      max-height: 225px;
+    }
+
+    .polaroid-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .polaroid-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px 12px;
+      color: var(--wine);
+      background: linear-gradient(145deg, #f9ecea 0%, #faf5f0 100%);
+      border: 1px dashed rgba(197, 160, 89, 0.55);
+      border-radius: 3px;
+    }
+
+    .polaroid-media.is-fallback img {
+      display: none;
+    }
+
+    .polaroid-media.is-fallback .polaroid-fallback {
+      display: flex;
+    }
+
+    .polaroid-fallback svg {
+      width: 26px;
+      height: 26px;
+      color: var(--rose);
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .polaroid-fallback-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--wine);
+      margin-bottom: 3px;
+    }
+
+    .polaroid-fallback-hint {
+      font-size: 0.66rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .polaroid-caption {
+      margin-top: 10px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.02rem;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--wine-dark);
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    /* Pase digital y confirmación (Página 7) */
+    .invite-pass {
+      background: linear-gradient(155deg, var(--wine) 0%, var(--wine-dark) 100%);
+      border: 1px solid rgba(227, 200, 136, 0.45);
+      border-radius: 20px;
+      padding: 24px 20px;
+      color: var(--cream);
+      text-align: left;
+      box-shadow: 0 14px 30px rgba(79, 28, 40, 0.2);
+      margin-bottom: 22px;
+    }
+
+    .pass-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .pass-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.62rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--cream);
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    .pass-list {
+      display: grid;
+      gap: 14px;
+      border-top: 1px solid rgba(227, 200, 136, 0.25);
+      padding-top: 16px;
+    }
+
+    .pass-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .pass-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--gold-light);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .pass-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 253, 249, 0.7);
+      line-height: 1.3;
+    }
+
+    .pass-value {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--cream);
+      line-height: 1.42;
+    }
+
+    .rsvp-ask {
+      text-align: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--wine-dark);
+      margin: 4px 0 16px;
+    }
+
+    .btn-action {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-action:active {
+      transform: scale(0.985);
+    }
+
+    .btn-wine {
+      background: var(--wine);
+      color: var(--cream);
+      border: 1px solid var(--wine);
+      box-shadow: 0 8px 20px rgba(110, 44, 59, 0.24);
+    }
+
+    .btn-wine:hover {
+      background: var(--wine-dark);
+      transform: translateY(-1px);
+    }
+
+    .confirm-state {
+      display: none;
+      text-align: center;
+      animation: softFadeIn 0.42s ease forwards;
+    }
+
+    .confirm-state.show {
+      display: block;
+    }
+
+    @keyframes softFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .romantic-note {
+      background: linear-gradient(145deg, #fff8f5 0%, #f9ecea 100%);
+      border: 1px solid rgba(197, 160, 89, 0.42);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 22px rgba(110, 44, 59, 0.08);
+    }
+
+    .romantic-note-quote {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.28rem;
+      font-weight: 600;
+      font-style: italic;
+      line-height: 1.48;
+      color: var(--wine-dark);
+    }
+
+    .confirm-subtitle {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .message-preview {
+      background: #fffaf3;
+      border: 1.5px dashed var(--gold);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      text-align: left;
+      margin-bottom: 20px;
+      word-wrap: break-word;
+    }
+
+    .confirm-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 440px) {
+      .confirm-buttons {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #ffffff;
+      border: 1px solid var(--whatsapp);
+      box-shadow: 0 8px 18px rgba(31, 122, 76, 0.22);
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-copy {
+      background: #ffffff;
+      color: var(--wine);
+      border: 1.5px solid var(--gold);
+    }
+
+    .btn-copy:hover {
+      background: #fcf6ea;
+      transform: translateY(-1px);
+    }
+
+    .btn-copy.copied {
+      background: #f8eed9;
+      border-color: var(--gold);
+      color: var(--wine-dark);
+    }
+
+    /* Navegación inferior */
+    .card-nav {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(197, 160, 89, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--wine);
+      cursor: pointer;
+      padding: 6px 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    #btnNext:hover {
+      transform: translateX(2px);
+    }
+
+    #btnPrev:hover {
+      transform: translateX(-2px);
+    }
+
+    .nav-btn.hidden-nav {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       4. REPRODUCTOR FLOTANTE DE MÚSICA (ARREGLO CRÍTICO)
+       ===================================================================== */
+    #ytPlayerHost {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      left: -9999px;
+      top: -9999px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #musicPill {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px 7px 8px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      box-shadow: 0 10px 30px rgba(110, 44, 59, 0.14);
+      max-width: calc(100vw - 28px);
+      white-space: nowrap;
+    }
+
+    .vinyl-disc {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(
+        circle at center,
+        var(--gold-light) 0 4px,
+        var(--wine) 4.5px 7.5px,
+        #221619 8px 100%
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 6s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc::after {
+      content: "";
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--cream);
+    }
+
+    #musicPill.playing .vinyl-disc {
+      animation-play-state: running;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .track-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      min-width: 0;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pill-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(110, 44, 59, 0.16);
+      background: #ffffff;
+      color: var(--wine);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--wine);
+      color: var(--cream);
+      border-color: var(--wine);
+    }
+
+    .pill-btn.primary {
+      background: var(--wine);
+      color: var(--cream);
+      border-color: var(--wine);
+    }
+
+    .pill-btn.primary:hover {
+      background: var(--wine-dark);
+    }
+
+    .pill-btn.yt-link {
+      width: 28px;
+      height: 28px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Capas decorativas de fondo (pointer-events: none) -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+  <div id="celebrationLayer" aria-hidden="true"></div>
+
+  <main class="stage">
+    <!-- =================================================================
+         1. PANTALLA INICIAL: SOBRE SELLADO
+         ================================================================= -->
+    <section class="envelope-view" id="envelopeView" aria-label="Invitación cerrada para Lou ❤️">
+      <header class="intro-header">
+        <h1 class="intro-title">Para mi persona favorita</h1>
+        <p class="intro-subtitle">Una carta especial para ti, Lou ❤️</p>
+      </header>
+
+      <div id="envelopeCard" role="button" tabindex="0" aria-label="Abrir carta para Lou ❤️">
+        <div class="envelope-body" aria-hidden="true">
+          <div class="envelope-back"></div>
+
+          <div class="envelope-letter-peek">
+            <span class="peek-ornament"></span>
+          </div>
+
+          <div class="envelope-front">
+            <div class="flap-left"></div>
+            <div class="flap-right"></div>
+            <div class="flap-bottom"></div>
+          </div>
+
+          <div class="flap-top">
+            <div class="flap-top-face flap-top-outer"></div>
+            <div class="flap-top-face flap-top-inner"></div>
+          </div>
+        </div>
+
+        <!-- Botón único del sello de cera dorado -->
+        <button type="button" id="waxSealBtn" aria-label="Abrir carta">
+          <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="waxGold" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#f6e4b5" />
+                <stop offset="38%" stop-color="#e3c478" />
+                <stop offset="76%" stop-color="#c5a059" />
+                <stop offset="100%" stop-color="#8c6927" />
+              </radialGradient>
+              <radialGradient id="waxInner" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#d4b168" />
+                <stop offset="85%" stop-color="#b28c42" />
+                <stop offset="100%" stop-color="#8c6927" />
+              </radialGradient>
+              <filter id="sealShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#4f1c28" flood-opacity="0.38" />
+              </filter>
+            </defs>
+            <path
+              d="M50 5 C61 4, 71 9, 78 14 C86 19, 93 29, 94 40 C96 51, 93 63, 87 72 C82 81, 74 88, 63 92 C52 96, 40 94, 30 89 C20 84, 11 76, 8 65 C4 54, 6 42, 10 31 C15 21, 24 13, 34 9 C40 6, 45 5, 50 5 Z"
+              fill="url(#waxGold)"
+              filter="url(#sealShadow)"
+            />
+            <circle cx="50" cy="50" r="35" fill="url(#waxInner)" stroke="#f5e2b3" stroke-width="1.2" opacity="0.92" />
+            <circle cx="50" cy="50" r="31" fill="none" stroke="#856322" stroke-width="0.9" opacity="0.55" />
+            <text
+              x="50"
+              y="60"
+              text-anchor="middle"
+              font-family="'Cormorant Garamond', Georgia, serif"
+              font-size="40"
+              font-weight="700"
+              fill="#fff6e0"
+              stroke="#7d5b1f"
+              stroke-width="0.5"
+            >L</text>
+            <path
+              d="M50 75 C46 72, 43 69, 43 66.8 C43 65.2, 44.3 64, 45.8 64 C46.8 64, 47.6 64.5, 48.2 65.3 C48.8 64.5, 49.6 64, 50.6 64 C52.1 64, 53.4 65.2, 53.4 66.8 C53.4 69, 50.4 72, 50 75 Z"
+              fill="#6e2c3b"
+              opacity="0.92"
+              transform="translate(1.6, 0)"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <p class="seal-hint">Toca el sello para abrir</p>
+    </section>
+
+    <!-- =================================================================
+         2. TRANSICIÓN BOTÁNICA (RAMO DE ROSAS)
+         ================================================================= -->
+    <div class="bouquet-overlay" id="bouquetOverlay" aria-hidden="true">
+      <div class="bouquet-stage">
+        <svg class="bouquet-svg" viewBox="0 0 260 280" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="roseWine" cx="42%" cy="38%" r="60%">
+              <stop offset="0%" stop-color="#9c4658" />
+              <stop offset="60%" stop-color="#6e2c3b" />
+              <stop offset="100%" stop-color="#481924" />
+            </radialGradient>
+            <radialGradient id="roseDusty" cx="40%" cy="36%" r="62%">
+              <stop offset="0%" stop-color="#f2d5d8" />
+              <stop offset="58%" stop-color="#d8a7ad" />
+              <stop offset="100%" stop-color="#a87078" />
+            </radialGradient>
+            <radialGradient id="roseCream" cx="42%" cy="36%" r="62%">
+              <stop offset="0%" stop-color="#fffdf9" />
+              <stop offset="65%" stop-color="#f5e7d9" />
+              <stop offset="100%" stop-color="#d8c0a8" />
+            </radialGradient>
+            <linearGradient id="sageLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#9db19e" />
+              <stop offset="100%" stop-color="#6d8470" />
+            </linearGradient>
+            <linearGradient id="goldSprig" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#a4813d" />
+              <stop offset="100%" stop-color="#e3c888" />
+            </linearGradient>
+          </defs>
+
+          <!-- Tallos -->
+          <g stroke="#6d8470" stroke-width="3.2" stroke-linecap="round" fill="none">
+            <path d="M130 142 Q128 195 124 252" />
+            <path d="M98 148 Q112 195 128 250" />
+            <path d="M162 148 Q148 195 132 250" />
+            <path d="M112 115 Q122 175 126 248" />
+            <path d="M148 115 Q138 175 134 248" />
+          </g>
+
+          <!-- Ramitas doradas -->
+          <g stroke="url(#goldSprig)" stroke-width="1.6" stroke-linecap="round" fill="none">
+            <path d="M130 175 Q92 128 70 72" />
+            <path d="M130 175 Q168 128 190 72" />
+            <path d="M130 160 Q130 98 130 42" />
+          </g>
+          <g fill="#e3c888">
+            <circle cx="70" cy="72" r="3" />
+            <circle cx="78" cy="88" r="2.4" />
+            <circle cx="66" cy="96" r="2.2" />
+            <circle cx="190" cy="72" r="3" />
+            <circle cx="182" cy="88" r="2.4" />
+            <circle cx="194" cy="96" r="2.2" />
+            <circle cx="130" cy="42" r="3.2" />
+            <circle cx="118" cy="56" r="2.3" />
+            <circle cx="142" cy="56" r="2.3" />
+          </g>
+
+          <!-- Hojas salvia -->
+          <g fill="url(#sageLeaf)" opacity="0.95">
+            <path d="M96 146 C68 136, 52 118, 56 102 C74 106, 92 122, 96 146 Z" />
+            <path d="M164 146 C192 136, 208 118, 204 102 C186 106, 168 122, 164 146 Z" />
+            <path d="M106 164 C78 168, 58 158, 54 144 C72 140, 94 148, 106 164 Z" />
+            <path d="M154 164 C182 168, 202 158, 206 144 C188 140, 166 148, 154 164 Z" />
+            <path d="M112 96 C94 82, 88 64, 96 52 C108 62, 116 78, 112 96 Z" />
+            <path d="M148 96 C166 82, 172 64, 164 52 C152 62, 144 78, 148 96 Z" />
+          </g>
+
+          <!-- Rosa crema izquierda -->
+          <g transform="translate(88, 118)">
+            <circle cx="0" cy="0" r="25" fill="url(#roseCream)" />
+            <path d="M-12 -6 C-8 -18, 12 -18, 14 -2 C16 12, -8 18, -14 4 C-18 -6, -4 -14, 6 -6 C10 -2, 6 6, 0 5 C-6 4, -7 -2, -2 -4" fill="none" stroke="#c8ab8e" stroke-width="1.6" stroke-linecap="round" opacity="0.8" />
+          </g>
+
+          <!-- Rosa palo de rosa derecha -->
+          <g transform="translate(172, 118)">
+            <circle cx="0" cy="0" r="26" fill="url(#roseDusty)" />
+            <path d="M-12 -5 C-7 -18, 13 -16, 14 -1 C15 13, -9 17, -14 3 C-17 -6, -3 -13, 6 -5 C10 -1, 6 6, 0 5 C-6 4, -6 -2, -1 -3" fill="none" stroke="#8f5761" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+          </g>
+
+          <!-- Rosa vino superior -->
+          <g transform="translate(130, 78)">
+            <circle cx="0" cy="0" r="21" fill="url(#roseWine)" />
+            <path d="M-9 -4 C-5 -14, 10 -13, 11 -1 C12 10, -7 13, -11 2 C-14 -5, -2 -10, 5 -4 C8 -1, 4 5, 0 4" fill="none" stroke="#f2d5d8" stroke-width="1.3" stroke-linecap="round" opacity="0.5" />
+          </g>
+
+          <!-- Rosa central principal -->
+          <g transform="translate(130, 128)">
+            <circle cx="0" cy="0" r="32" fill="url(#roseDusty)" />
+            <circle cx="0" cy="0" r="22" fill="url(#roseWine)" opacity="0.92" />
+            <path d="M-12 -6 C-6 -20, 14 -18, 16 -2 C18 14, -10 20, -16 4 C-20 -7, -4 -15, 7 -6 C12 -1, 7 7, 0 6 C-7 5, -7 -3, -2 -4" fill="none" stroke="#f6e8e6" stroke-width="1.7" stroke-linecap="round" opacity="0.65" />
+          </g>
+
+          <!-- Lazo de satén -->
+          <g transform="translate(130, 206)">
+            <path d="M-28 -4 Q-52 -16 -46 6 Q-40 20 -8 4 Z" fill="#6e2c3b" />
+            <path d="M28 -4 Q52 -16 46 6 Q40 20 8 4 Z" fill="#6e2c3b" />
+            <path d="M-6 4 L-24 44 L-12 40 L-2 6 Z" fill="#5b2230" />
+            <path d="M6 4 L24 44 L12 40 L2 6 Z" fill="#5b2230" />
+            <rect x="-12" y="-6" width="24" height="14" rx="6" fill="#c5a059" />
+          </g>
+        </svg>
+        <p class="bouquet-caption">Para ti, Lou ❤️</p>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         3. CARTA EN 7 SECUENCIAS
+         ================================================================= -->
+    <section class="letter-view" id="letterView" aria-label="Carta para Lou ❤️">
+      <article class="letter-card" id="letterCard">
+        <!-- Corazones minimalistas en las esquinas -->
+        <svg class="corner-heart tl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <svg class="corner-heart tr" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <svg class="corner-heart bl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <svg class="corner-heart br" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+
+        <!-- Barra superior: contador + 10 puntitos -->
+        <div class="card-topbar">
+          <span class="progress-counter" id="progressCounter">1 / 10</span>
+          <div class="progress-dots" id="progressDots" role="tablist" aria-label="Progreso de la carta"></div>
+        </div>
+
+        <div class="slides-viewport">
+          <!-- Página 1: Tu gran logro -->
+          <div class="letter-slide active" data-index="0">
+            <p class="slide-kicker">Tu gran logro</p>
+            <h2 class="slide-title">¡Felicidades por tu licenciatura, Lou ❤️!</h2>
+            <div class="slide-divider" aria-hidden="true">
+              <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <p class="slide-text">
+              Hace meses, cuando terminaste la universidad, te vi por la pantalla recibiendo tu diploma con tanta emoción y orgullo por tus logros y el reconocimiento que te dieron.
+            </p>
+            <p class="slide-text">
+              Y ahora, ver que ya conseguiste oficialmente tu <span class="slide-highlight">licenciatura en Psicología</span> me llena el corazón de alegría.
+            </p>
+            <figure class="polaroid-frame polaroid-tilt-left">
+              <div class="polaroid-media">
+                <img
+                  src="foto1.jpeg"
+                  alt="Un rincón lleno de luz, como tú"
+                  loading="lazy"
+                  onerror="this.parentElement.classList.add('is-fallback')"
+                />
+                <div class="polaroid-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  <span class="polaroid-fallback-title">foto1.jpeg</span>
+                  <span class="polaroid-fallback-hint">Coloca tu foto en la misma carpeta</span>
+                </div>
+              </div>
+              <figcaption class="polaroid-caption">Un rincón lleno de luz, como tú ✨</figcaption>
+            </figure>
+          </div>
+
+          <!-- Página 2: Lo que admiro de ti -->
+          <div class="letter-slide" data-index="1">
+            <p class="slide-kicker">Lo que admiro de ti</p>
+            <h2 class="slide-title">Todo lo que eres, Lou ❤️</h2>
+            <div class="slide-divider" aria-hidden="true">
+              <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <p class="slide-text">
+              Me encanta cómo te gusta ayudar a las personas, cómo siempre estudias para mejorar, cómo te preocupas por tu familia y lo responsable que eres.
+            </p>
+            <p class="slide-text">
+              Eres tan <span class="slide-highlight">linda, hermosa, bella, magnífica, resplandeciente y divina</span>.
+            </p>
+            <p class="slide-text italic-highlight">
+              Realmente hay una infinidad de adjetivos bonitos que te diría por todo lo que eres, Lou ❤️.
+            </p>
+            <figure class="polaroid-frame polaroid-tilt-right">
+              <div class="polaroid-media">
+                <img
+                  src="foto2.jpeg"
+                  alt="Siempre tan radiante, Lou ❤️"
+                  loading="lazy"
+                  onerror="this.parentElement.classList.add('is-fallback')"
+                />
+                <div class="polaroid-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                  </svg>
+                  <span class="polaroid-fallback-title">foto2.jpeg</span>
+                  <span class="polaroid-fallback-hint">Coloca tu foto en la misma carpeta</span>
+                </div>
+              </div>
+              <figcaption class="polaroid-caption">Siempre tan radiante, Lou ❤️</figcaption>
+            </figure>
+          </div>
+
+          <!-- Página 3: Siempre a tu lado -->
+          <div class="letter-slide" data-index="2">
+            <p class="slide-kicker">Siempre a tu lado</p>
+            <h2 class="slide-title">Mi apoyo incondicional</h2>
+            <div class="slide-divider" aria-hidden="true">
+              <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <p class="slide-text">
+              Sé que a veces te cuesta expresar lo que sientes o prefieres alejarte cuando no la estás pasando bien. No te preocupes, lo entiendo y respeto tu espacio.
+            </p>
+            <p class="slide-text">
+              Nunca voy a presionarte para que hables antes de tiempo; solo quiero que sepas que, incluso en silencio o a la distancia, <span class="slide-highlight">mi apoyo para ti es incondicional</span>.
+            </p>
+          </div>
+
+          <!-- Página 4: Con total sinceridad -->
+          <div class="letter-slide" data-index="3">
+            <p class="slide-kicker">Con total sinceridad</p>
+            <h2 class="slide-title">Mis sentimientos por ti</h2>
+            <div class="slide-divider" aria-hidden="true">
+              <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <p class="slide-text">
+              Quiero ser sincero contigo desde el respeto: te quiero muchísimo y admiro profundamente la mujer que eres, <span class="slide-highlight">Lou ❤️</span>.
+            </p>
+            <p class="slide-text">
+              Sé que ahora no buscas una relación y jamás te obligaría ni te presionaría a nada. No busco cambiar tus tiempos; solo quiero seguir compartiendo tiempo contigo, hacerte sonreír y disfrutar los momentos bonitos que la vida nos regale.
+            </p>
+            <figure class="polaroid-frame polaroid-tilt-soft-left">
+              <div class="polaroid-media">
+                <img
+                  src="foto3.jpeg"
+                  alt="Cada momento contigo vale oro"
+                  loading="lazy"
+                  onerror="this.parentElement.classList.add('is-fallback')"
+                />
+                <div class="polaroid-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  <span class="polaroid-fallback-title">foto3.jpeg</span>
+                  <span class="polaroid-fallback-hint">Coloca tu foto en la misma carpeta</span>
+                </div>
+              </div>
+              <figcaption class="polaroid-caption">Cada momento contigo vale oro</figcaption>
+            </figure>
+          </div>
+
+          <!-- Página 5: Poema -->
+          <div class="letter-slide" data-index="4">
+            <p class="slide-kicker">Para ti, desde el corazón</p>
+            <h2 class="slide-title poem-title">El centro de mi calma</h2>
+            <div class="slide-divider" aria-hidden="true">
+              <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <div class="poem-body">
+              <p class="poem-stanza">
+                No sé en qué momento exacto empezó,<br />
+                pero cada vez que estás a mi lado,<br />
+                algo dentro de mí se transforma<br />
+                y mi mundo entero cambia a felicidad pura.
+              </p>
+              <p class="poem-stanza">
+                Cada vez que te veo, siento que mis ojos se iluminan solos;<br />
+                cada vez que te escucho, el ruido de afuera se apaga<br />
+                y me quedo completamente inmerso en tu voz.
+              </p>
+              <p class="poem-stanza">
+                Este mundo a veces puede ser duro y perverso,<br />
+                pero contigo hasta lo simple se vuelve mágico y bello.<br />
+                No hace falta nada más cuando estamos frente a frente:<br />
+                en ese instante, siento que tú y yo<br />
+                somos el eje y el núcleo de todo lo que importa.
+              </p>
+              <p class="poem-stanza">
+                Gracias por existir así, tal como eres, <span class="slide-highlight">Lou ❤️</span>.<br />
+                Porque incluso en tus silencios,<br />
+                sigues siendo mi lugar favorito en la Tierra.
+              </p>
+            </div>
+            <div class="poem-footer-heart" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <figure class="polaroid-frame polaroid-tilt-soft-right">
+              <div class="polaroid-media">
+                <img
+                  src="foto4.jpeg"
+                  alt="Mi lugar favorito ❤️"
+                  loading="lazy"
+                  onerror="this.parentElement.classList.add('is-fallback')"
+                />
+                <div class="polaroid-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                  </svg>
+                  <span class="polaroid-fallback-title">foto4.jpeg</span>
+                  <span class="polaroid-fallback-hint">Coloca tu foto en la misma carpeta</span>
+                </div>
+              </div>
+              <figcaption class="polaroid-caption">Mi lugar favorito ❤️</figcaption>
+            </figure>
+          </div>
+
+          <!-- Página 6: Nuestras canciones y conciertos -->
+          <div class="letter-slide" data-index="5">
+            <p class="slide-kicker">Música y conciertos</p>
+            <h2 class="slide-title">Pareja de conciertos</h2>
+            <div class="slide-divider" aria-hidden="true">
+              <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <p class="slide-text">
+              Realmente amé pasarla contigo en el concierto de <span class="slide-highlight">Gorillaz</span>; todo se sintió mágico, vivo y demasiado bello a tu lado.
+            </p>
+            <p class="slide-text">
+              Quiero que seamos <span class="slide-highlight">pareja de conciertos</span> en muchos más de los que vengan y que nos encanten, cantando juntos cada canción, <span class="slide-highlight">Lou ❤️</span>.
+            </p>
+            <figure class="polaroid-frame polaroid-landscape polaroid-tilt-left">
+              <div class="polaroid-media">
+                <img
+                  src="foto6.jpeg"
+                  alt="Nosotros en el concierto de Gorillaz"
+                  loading="lazy"
+                  onerror="this.parentElement.classList.add('is-fallback')"
+                />
+                <div class="polaroid-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                  </svg>
+                  <span class="polaroid-fallback-title">foto6.jpeg</span>
+                  <span class="polaroid-fallback-hint">Coloca tu foto en la misma carpeta</span>
+                </div>
+              </div>
+              <figcaption class="polaroid-caption">Una noche mágica en Gorillaz 🎶✨</figcaption>
+            </figure>
+          </div>
+
+          <!-- Página 7: Nuestras salidas al cine -->
+          <div class="letter-slide" data-index="6">
+            <p class="slide-kicker">Tardes de película</p>
+            <h2 class="slide-title">Nuestras salidas al cine</h2>
+            <div class="slide-divider" aria-hidden="true">
+              <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <p class="slide-text">
+              Ir contigo a distintos cines siempre convierte cualquier película en un recuerdo hermoso. No importa la cartelera: <span class="slide-highlight">contigo hasta las previas y las risas al salir valen oro</span>.
+            </p>
+            <div class="polaroid-duo">
+              <figure class="polaroid-frame polaroid-tilt-left">
+                <div class="polaroid-media ratio-4-3">
+                  <img
+                    src="foto7.jpeg"
+                    alt="Salida al cine juntos"
+                    loading="lazy"
+                    onerror="this.parentElement.classList.add('is-fallback')"
+                  />
+                  <div class="polaroid-fallback" aria-hidden="true">
+                    <span class="polaroid-fallback-title">foto7.jpeg</span>
+                  </div>
+                </div>
+                <figcaption class="polaroid-caption">Película y sonrisas 🎬</figcaption>
+              </figure>
+              <figure class="polaroid-frame polaroid-tilt-right">
+                <div class="polaroid-media ratio-4-3">
+                  <img
+                    src="foto8.jpeg"
+                    alt="Otra salida al cine juntos"
+                    loading="lazy"
+                    onerror="this.parentElement.classList.add('is-fallback')"
+                  />
+                  <div class="polaroid-fallback" aria-hidden="true">
+                    <span class="polaroid-fallback-title">foto8.jpeg</span>
+                  </div>
+                </div>
+                <figcaption class="polaroid-caption">Otro cine favorito contigo 🍿</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Página 8: Bailando juntos -->
+          <div class="letter-slide" data-index="7">
+            <p class="slide-kicker">Noches inolvidables</p>
+            <h2 class="slide-title">Bailando juntos</h2>
+            <div class="slide-divider" aria-hidden="true">
+              <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <p class="slide-text">
+              Y qué decir de la noche en que salimos a bailar juntos… entre luces, música y tu sonrisa, <span class="slide-highlight">todo se sintió increíble a tu lado, Lou ❤️</span>.
+            </p>
+            <div class="polaroid-duo">
+              <figure class="polaroid-frame polaroid-tilt-soft-left">
+                <div class="polaroid-media ratio-4-3">
+                  <img
+                    src="foto9.jpeg"
+                    alt="Noche de baile juntos"
+                    loading="lazy"
+                    onerror="this.parentElement.classList.add('is-fallback')"
+                  />
+                  <div class="polaroid-fallback" aria-hidden="true">
+                    <span class="polaroid-fallback-title">foto9.jpeg</span>
+                  </div>
+                </div>
+                <figcaption class="polaroid-caption">Noche de música y luces 🪩</figcaption>
+              </figure>
+              <figure class="polaroid-frame polaroid-tilt-soft-right">
+                <div class="polaroid-media ratio-3-4">
+                  <img
+                    src="foto10.jpeg"
+                    alt="Nosotros en el espejo esa noche"
+                    loading="lazy"
+                    onerror="this.parentElement.classList.add('is-fallback')"
+                  />
+                  <div class="polaroid-fallback" aria-hidden="true">
+                    <span class="polaroid-fallback-title">foto10.jpeg</span>
+                  </div>
+                </div>
+                <figcaption class="polaroid-caption">Bailar contigo siempre es un 10 ✨</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Página 9: Lo que viene -->
+          <div class="letter-slide" data-index="8">
+            <p class="slide-kicker">Lo que viene</p>
+            <h2 class="slide-title">Tus próximos pasos</h2>
+            <div class="slide-divider" aria-hidden="true">
+              <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <p class="slide-text">
+              Me ilusiona muchísimo seguir acompañándote en los siguientes pasos de tu vida, celebrar cada meta nueva contigo y verte brillar siempre.
+            </p>
+            <figure class="polaroid-frame polaroid-tilt-right">
+              <div class="polaroid-media">
+                <img
+                  src="foto5.jpeg"
+                  alt="Sentados juntos frente a la iglesia iluminada"
+                  loading="lazy"
+                  onerror="this.parentElement.classList.add('is-fallback')"
+                />
+                <div class="polaroid-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  <span class="polaroid-fallback-title">foto5.jpeg</span>
+                  <span class="polaroid-fallback-hint">Coloca tu foto en la misma carpeta</span>
+                </div>
+              </div>
+              <figcaption class="polaroid-caption">Por muchos más recuerdos juntos ✨</figcaption>
+            </figure>
+            <div class="slide-signature">
+              Con todo mi cariño,
+              <strong>Dy ❤️</strong>
+            </div>
+          </div>
+
+          <!-- Página 10: Pase digital y confirmación -->
+          <div class="letter-slide" data-index="9">
+            <div id="rsvpQuestion">
+              <p class="slide-kicker">Una invitación especial</p>
+              <div class="invite-pass">
+                <div class="pass-eyebrow">Una invitación especial</div>
+                <div class="pass-heading">Cena Especial · Licenciatura de Lou ❤️</div>
+                <div class="pass-list">
+                  <div class="pass-row">
+                    <svg class="pass-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <div>
+                      <div class="pass-label">Fecha</div>
+                      <div class="pass-value">Domingo 27 de diciembre de 2026</div>
+                    </div>
+                  </div>
+                  <div class="pass-row">
+                    <svg class="pass-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <div>
+                      <div class="pass-label">Lugar</div>
+                      <div class="pass-value">Ancestral Café Restaurante Lima (Jr. Azángaro 260, Centro de Lima)</div>
+                    </div>
+                  </div>
+                  <div class="pass-row">
+                    <svg class="pass-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6-5-2.8-5 2.8 1-5.6-4-4 5.6-.8L12 2z"></path>
+                    </svg>
+                    <div>
+                      <div class="pass-label">Estilo</div>
+                      <div class="pass-value">Casual elegante</div>
+                    </div>
+                  </div>
+                  <div class="pass-row">
+                    <svg class="pass-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <div>
+                      <div class="pass-label">Motivo</div>
+                      <div class="pass-value">Celebrar tu título de Licenciada en Psicología</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="rsvp-ask">¿Aceptas esta cita, Lou ❤️?</p>
+              <button type="button" class="btn-action btn-wine" id="btnAccept">
+                Sí, acepto ❤️
+              </button>
+            </div>
+
+            <div class="confirm-state" id="confirmState" role="status" aria-live="polite">
+              <h2 class="slide-title">¡Qué alegría, Lou ❤️!</h2>
+              <div class="slide-divider" aria-hidden="true">
+                <svg class="divider-heart" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <div class="romantic-note">
+                <p class="romantic-note-quote">
+                  Gracias por decir que sí, Lou ❤️... no hay plan que me haga más feliz que cerrar el año contigo y seguir creando recuerdos juntos.
+                </p>
+              </div>
+              <p class="confirm-subtitle">
+                Aquí tienes el mensaje listo para confirmarme nuestra cita del domingo:
+              </p>
+              <div class="message-preview" id="messagePreview"></div>
+              <div class="confirm-buttons">
+                <a
+                  id="btnWhatsapp"
+                  class="btn-action btn-whatsapp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.24-6.2-3.51-8.42zM12.07 21.84h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.85 9.85 0 0 1-1.51-5.28c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 6.99c0 5.45-4.44 9.88-9.93 9.88zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                  </svg>
+                  Enviar por WhatsApp
+                </a>
+                <button type="button" class="btn-action btn-copy" id="btnCopy">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span id="copyLabel">Copiar mensaje</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navegación inferior -->
+        <nav class="card-nav" aria-label="Navegación de la carta">
+          <button type="button" class="nav-btn hidden-nav" id="btnPrev" aria-label="Anterior">
+            ← Anterior
+          </button>
+          <button type="button" class="nav-btn" id="btnNext" aria-label="Siguiente">
+            Siguiente →
+          </button>
+        </nav>
+      </article>
+    </section>
+  </main>
+
+  <!-- Host oculto para el iframe de YouTube -->
+  <div id="ytPlayerHost" aria-hidden="true">
+    <div id="ytPlayer"></div>
+  </div>
+
+  <!-- 4. Píldora flotante compacta de música -->
+  <aside id="musicPill" aria-label="Reproductor de música">
+    <div class="vinyl-disc" aria-hidden="true"></div>
+    <span class="track-title" title="I Could Die for You · Red Hot Chili Peppers">I Could Die for You · RHCP</span>
+    <div class="pill-controls">
+      <button type="button" class="pill-btn primary" id="btnPlay" aria-label="Reproducir o pausar">
+        <svg id="iconPlay" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+        <svg id="iconPause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none;" aria-hidden="true">
+          <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+          <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+        </svg>
+      </button>
+      <button type="button" class="pill-btn" id="btnMute" aria-label="Silenciar o activar sonido">
+        <svg id="iconVolOn" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <svg id="iconVolOff" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <a
+        class="pill-btn yt-link"
+        id="ytExternalLink"
+        href="https://www.youtube.com/watch?v=R9U0J3L5nSE"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Abrir en YouTube"
+        aria-label="Abrir en YouTube"
+      >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function initApp() {
+        // =================================================================
+        // REFERENCIAS DEL DOM
+        // =================================================================
+        const envelopeView = document.getElementById('envelopeView');
+        const envelopeCard = document.getElementById('envelopeCard');
+        const waxSealBtn = document.getElementById('waxSealBtn');
+        const bouquetOverlay = document.getElementById('bouquetOverlay');
+        const letterView = document.getElementById('letterView');
+        const letterCard = document.getElementById('letterCard');
+        const slides = Array.prototype.slice.call(document.querySelectorAll('.letter-slide'));
+        const progressCounter = document.getElementById('progressCounter');
+        const progressDots = document.getElementById('progressDots');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const btnAccept = document.getElementById('btnAccept');
+        const rsvpQuestion = document.getElementById('rsvpQuestion');
+        const confirmState = document.getElementById('confirmState');
+        const messagePreview = document.getElementById('messagePreview');
+        const btnWhatsapp = document.getElementById('btnWhatsapp');
+        const btnCopy = document.getElementById('btnCopy');
+        const copyLabel = document.getElementById('copyLabel');
+        const celebrationLayer = document.getElementById('celebrationLayer');
+
+        const musicPill = document.getElementById('musicPill');
+        const btnPlay = document.getElementById('btnPlay');
+        const iconPlay = document.getElementById('iconPlay');
+        const iconPause = document.getElementById('iconPause');
+        const btnMute = document.getElementById('btnMute');
+        const iconVolOn = document.getElementById('iconVolOn');
+        const iconVolOff = document.getElementById('iconVolOff');
+
+        // Mensaje listo para WhatsApp y copiado
+        const confirmMessage = '¡Hola Dy ❤️! Sí acepto la invitación a Ancestral Café Restaurante este domingo 27 de diciembre para celebrar mi licenciatura y nuestra cita juntos ✨';
+        if (messagePreview) messagePreview.textContent = confirmMessage;
+        if (btnWhatsapp) btnWhatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(confirmMessage);
+
+        // =================================================================
+        // YOUTUBE IFRAME API (DISEÑO ORIGINAL + FALLBACK + ESTADO REAL)
+        // =================================================================
+        const ytExternalLink = document.getElementById('ytExternalLink');
+
+        const VIDEO_IDS = ['R9U0J3L5nSE', 'gMvfMgDPhK4'];
+        let videoIndex = 0;
+        let ytPlayer = null;
+        let playerReady = false;
+        let pendingPlay = false;
+
+        function setPlayingUI(isPlaying) {
+          if (!musicPill || !iconPlay || !iconPause) return;
+          musicPill.classList.toggle('playing', Boolean(isPlaying));
+          iconPlay.style.display = isPlaying ? 'none' : 'block';
+          iconPause.style.display = isPlaying ? 'block' : 'none';
+        }
+
+        function setMutedUI(isMuted) {
+          if (!iconVolOn || !iconVolOff) return;
+          iconVolOn.style.display = isMuted ? 'none' : 'block';
+          iconVolOff.style.display = isMuted ? 'block' : 'none';
+        }
+
+        function safePlayMusic() {
+          try {
+            pendingPlay = true;
+            if (ytPlayer && playerReady && typeof ytPlayer.playVideo === 'function') {
+              if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+              if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+              setMutedUI(false);
+              ytPlayer.playVideo();
+            }
+          } catch (err) {
+            setPlayingUI(false);
+          }
+        }
+
+        function createYTPlayer() {
+          try {
+            if (!window.YT || !window.YT.Player || ytPlayer) return;
+            const currentId = VIDEO_IDS[videoIndex];
+            const playerVars = {
+              autoplay: 0,
+              controls: 0,
+              enablejsapi: 1,
+              loop: 1,
+              playlist: currentId,
+              playsinline: 1,
+              rel: 0
+            };
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+              playerVars.origin = window.location.origin;
+            }
+            ytPlayer = new window.YT.Player('ytPlayer', {
+              height: '1',
+              width: '1',
+              videoId: currentId,
+              playerVars: playerVars,
+              events: {
+                onReady: function () {
+                  playerReady = true;
+                  try {
+                    ytPlayer.setVolume(100);
+                  } catch (e) {}
+                  if (pendingPlay) safePlayMusic();
+                },
+                onStateChange: function (event) {
+                  try {
+                    if (event.data === 1) {
+                      pendingPlay = false;
+                      setPlayingUI(true);
+                    } else if (event.data === 2) {
+                      pendingPlay = false;
+                      setPlayingUI(false);
+                    } else if (event.data === 0) {
+                      ytPlayer.playVideo();
+                    }
+                  } catch (e) {}
+                },
+                onError: function () {
+                  if (videoIndex < VIDEO_IDS.length - 1) {
+                    videoIndex += 1;
+                    const nextId = VIDEO_IDS[videoIndex];
+                    if (ytExternalLink) ytExternalLink.href = 'https://www.youtube.com/watch?v=' + nextId;
+                    try {
+                      ytPlayer.loadVideoById(nextId);
+                    } catch (e) {}
+                  } else {
+                    pendingPlay = false;
+                    setPlayingUI(false);
+                  }
+                }
+              }
+            });
+          } catch (err) {
+            ytPlayer = null;
+          }
+        }
+
+        window.onYouTubeIframeAPIReady = createYTPlayer;
+
+        if (window.YT && window.YT.Player) {
+          createYTPlayer();
+        } else {
+          try {
+            const ytScript = document.createElement('script');
+            ytScript.src = 'https://www.youtube.com/iframe_api';
+            ytScript.async = true;
+            document.head.appendChild(ytScript);
+          } catch (err) {}
+        }
+
+        if (btnPlay) {
+          btnPlay.addEventListener('click', function () {
+            try {
+              if (!ytPlayer || !playerReady) {
+                pendingPlay = true;
+                return;
+              }
+              const state = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+              if (state === 1) {
+                pendingPlay = false;
+                ytPlayer.pauseVideo();
+                setPlayingUI(false);
+              } else {
+                safePlayMusic();
+              }
+            } catch (err) {
+              setPlayingUI(false);
+            }
+          });
+        }
+
+        if (btnMute) {
+          btnMute.addEventListener('click', function () {
+            try {
+              if (!ytPlayer || !playerReady) return;
+              if (ytPlayer.isMuted && ytPlayer.isMuted()) {
+                ytPlayer.unMute();
+                ytPlayer.setVolume(100);
+                setMutedUI(false);
+              } else if (ytPlayer.mute) {
+                ytPlayer.mute();
+                setMutedUI(true);
+              }
+            } catch (err) {}
+          });
+        }
+
+        // =================================================================
+        // APERTURA DEL SOBRE -> TRANSICIÓN BOTÁNICA -> CARTA (7 PÁGINAS)
+        // =================================================================
+        let hasOpened = false;
+
+        function spawnFallingPetals(count) {
+          const colors = ['#d8a7ad', '#e7c2c7', '#9c4658', '#f5e7d9'];
+          for (let i = 0; i < count; i++) {
+            const p = document.createElement('span');
+            p.className = 'falling-petal';
+            const size = Math.round(Math.random() * 10 + 10);
+            p.style.left = (Math.random() * 96 + 2) + 'vw';
+            p.style.width = size + 'px';
+            p.style.height = Math.round(size * 1.35) + 'px';
+            p.style.borderRadius = '60% 40% 60% 40%';
+            p.style.background = colors[Math.floor(Math.random() * colors.length)];
+            p.style.animationDuration = (Math.random() * 1.4 + 2.1) + 's';
+            p.style.animationDelay = (Math.random() * 0.6) + 's';
+            p.style.setProperty('--pdrift', (Math.random() * 120 - 60) + 'px');
+            p.style.setProperty('--prot', (Math.random() * 420 - 210) + 'deg');
+            document.body.appendChild(p);
+            setTimeout(function () {
+              if (p.parentNode) p.parentNode.removeChild(p);
+            }, 4200);
+          }
+        }
+
+        function openEnvelope(event) {
+          if (event && typeof event.stopPropagation === 'function') {
+            event.stopPropagation();
+          }
+          if (hasOpened) return;
+          hasOpened = true;
+
+          safePlayMusic();
+
+          if (envelopeCard) envelopeCard.classList.add('opening');
+
+          setTimeout(function () {
+            if (envelopeView) envelopeView.classList.add('leaving');
+            if (bouquetOverlay) bouquetOverlay.classList.add('visible');
+            spawnFallingPetals(20);
+          }, 420);
+
+          setTimeout(function () {
+            if (envelopeView) envelopeView.classList.add('hidden');
+          }, 920);
+
+          setTimeout(function () {
+            if (bouquetOverlay) bouquetOverlay.classList.remove('visible');
+            if (letterView) {
+              letterView.classList.add('visible');
+              requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                  letterView.classList.add('active');
+                });
+              });
+            }
+          }, 2650);
+        }
+
+        if (waxSealBtn) {
+          waxSealBtn.addEventListener('click', openEnvelope);
+        }
+        if (envelopeCard) {
+          envelopeCard.addEventListener('click', openEnvelope);
+          envelopeCard.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openEnvelope(e);
+            }
+          });
+        }
+
+        // =================================================================
+        // NAVEGACIÓN DE LAS 7 PÁGINAS (BOTONES, PUNTITOS, TECLADO, SWIPE)
+        // =================================================================
+        let currentSlide = 0;
+
+        const dotButtons = slides.map(function (_, idx) {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'progress-dot' + (idx === 0 ? ' active' : '');
+          dot.setAttribute('aria-label', 'Ir a la página ' + (idx + 1) + ' de ' + slides.length);
+          dot.addEventListener('click', function () {
+            goToSlide(idx);
+          });
+          progressDots.appendChild(dot);
+          return dot;
+        });
+
+        function updateNavState() {
+          if (progressCounter) {
+            progressCounter.textContent = (currentSlide + 1) + ' / ' + slides.length;
+          }
+          dotButtons.forEach(function (dot, i) {
+            dot.classList.toggle('active', i === currentSlide);
+          });
+          if (btnPrev) btnPrev.classList.toggle('hidden-nav', currentSlide === 0);
+          if (btnNext) btnNext.classList.toggle('hidden-nav', currentSlide === slides.length - 1);
+        }
+
+        function goToSlide(target) {
+          if (target < 0 || target >= slides.length || target === currentSlide) return;
+          const forward = target > currentSlide;
+          const oldSlide = slides[currentSlide];
+          const newSlide = slides[target];
+
+          oldSlide.classList.remove('active', 'from-left');
+          currentSlide = target;
+
+          newSlide.classList.toggle('from-left', !forward);
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              newSlide.classList.remove('from-left');
+              newSlide.classList.add('active');
+            });
+          });
+
+          updateNavState();
+        }
+
+        if (btnPrev) {
+          btnPrev.addEventListener('click', function () {
+            goToSlide(currentSlide - 1);
+          });
+        }
+        if (btnNext) {
+          btnNext.addEventListener('click', function () {
+            goToSlide(currentSlide + 1);
+          });
+        }
+
+        document.addEventListener('keydown', function (e) {
+          if (!letterView || !letterView.classList.contains('active')) return;
+          if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+          if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+        });
+
+        let touchStartX = 0;
+        if (letterCard) {
+          letterCard.addEventListener('touchstart', function (e) {
+            if (e.changedTouches && e.changedTouches[0]) {
+              touchStartX = e.changedTouches[0].screenX;
+            }
+          }, { passive: true });
+
+          letterCard.addEventListener('touchend', function (e) {
+            if (!e.changedTouches || !e.changedTouches[0]) return;
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 52) {
+              if (diff > 0) goToSlide(currentSlide + 1);
+              else goToSlide(currentSlide - 1);
+            }
+          }, { passive: true });
+        }
+
+        updateNavState();
+
+        // =================================================================
+        // CONFIRMACIÓN RSVP Y COPIADO AL PORTAPAPELES
+        // =================================================================
+        function spawnHearts(symbols, count) {
+          if (!celebrationLayer) return;
+          for (let i = 0; i < count; i++) {
+            const el = document.createElement('span');
+            el.className = 'celebrate-item';
+            el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            el.style.left = (Math.random() * 90 + 5) + 'vw';
+            el.style.fontSize = (Math.random() * 10 + 16) + 'px';
+            el.style.animationDuration = (Math.random() * 2 + 2.8) + 's';
+            el.style.animationDelay = (Math.random() * 0.6) + 's';
+            el.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+            el.style.setProperty('--rot', (Math.random() * 180 - 90) + 'deg');
+            celebrationLayer.appendChild(el);
+            setTimeout(function () {
+              if (el.parentNode) el.parentNode.removeChild(el);
+            }, 5500);
+          }
+        }
+
+        if (btnAccept) {
+          btnAccept.addEventListener('click', function () {
+            if (rsvpQuestion) rsvpQuestion.style.display = 'none';
+            if (confirmState) confirmState.classList.add('show');
+            spawnHearts(['❤️', '✨', '🤍', '💕'], 24);
+          });
+        }
+
+        let copyTimer = null;
+        if (btnCopy) {
+          btnCopy.addEventListener('click', function () {
+            function showCopied() {
+              btnCopy.classList.add('copied');
+              if (copyLabel) copyLabel.textContent = '¡Mensaje copiado! ✓';
+              clearTimeout(copyTimer);
+              copyTimer = setTimeout(function () {
+                btnCopy.classList.remove('copied');
+                if (copyLabel) copyLabel.textContent = 'Copiar mensaje';
+              }, 2600);
+            }
+
+            try {
+              const temp = document.createElement('textarea');
+              temp.value = confirmMessage;
+              temp.style.position = 'fixed';
+              temp.style.opacity = '0';
+              document.body.appendChild(temp);
+              temp.focus();
+              temp.select();
+              document.execCommand('copy');
+              document.body.removeChild(temp);
+              showCopied();
+            } catch (err) {
+              if (copyLabel) copyLabel.textContent = 'No se pudo copiar';
+            }
+          });
+        }
+
+        // =================================================================
+        // FONDO ANIMADO: CORAZONES MINIMALISTAS Y DESTELLOS DORADOS
+        // =================================================================
+        const canvas = document.getElementById('ambientCanvas');
+        if (canvas && canvas.getContext) {
+          const ctx = canvas.getContext('2d');
+          let w = 0;
+          let h = 0;
+          const floaters = [];
+
+          function resizeCanvas() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+          }
+
+          function initFloaters() {
+            floaters.length = 0;
+            const count = Math.min(20, Math.floor((w * h) / 48000) + 8);
+            for (let i = 0; i < count; i++) {
+              floaters.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                size: Math.random() * 7 + 5,
+                vy: -(Math.random() * 0.25 + 0.1),
+                vx: (Math.random() - 0.5) * 0.18,
+                phase: Math.random() * Math.PI * 2,
+                alpha: Math.random() * 0.14 + 0.06,
+                isHeart: i % 2 === 0
+              });
+            }
+          }
+
+          function drawMiniHeart(x, y, size, alpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(size / 16, size / 16);
+            ctx.fillStyle = 'rgba(216, 167, 173, ' + alpha + ')';
+            ctx.beginPath();
+            ctx.moveTo(0, 5);
+            ctx.bezierCurveTo(-8, -2, -10, -10, -4, -10);
+            ctx.bezierCurveTo(-1, -10, 0, -7, 0, -6);
+            ctx.bezierCurveTo(0, -7, 1, -10, 4, -10);
+            ctx.bezierCurveTo(10, -10, 8, -2, 0, 5);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          function animateFloaters() {
+            ctx.clearRect(0, 0, w, h);
+            for (let i = 0; i < floaters.length; i++) {
+              const f = floaters[i];
+              f.y += f.vy;
+              f.x += f.vx + Math.sin(f.phase) * 0.12;
+              f.phase += 0.015;
+              if (f.y < -20) {
+                f.y = h + 20;
+                f.x = Math.random() * w;
+              }
+              if (f.x < -20) f.x = w + 20;
+              if (f.x > w + 20) f.x = -20;
+
+              if (f.isHeart) {
+                drawMiniHeart(f.x, f.y, f.size, f.alpha);
+              } else {
+                const twinkle = 0.5 + 0.5 * Math.sin(f.phase);
+                ctx.fillStyle = 'rgba(197, 160, 89, ' + (f.alpha * 1.4 * twinkle) + ')';
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.size * 0.22, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            requestAnimationFrame(animateFloaters);
+          }
+
+          window.addEventListener('resize', function () {
+            resizeCanvas();
+            initFloaters();
+          });
+
+          resizeCanvas();
+          initFloaters();
+          animateFloaters();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
